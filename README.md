@@ -1,8 +1,32 @@
 # Ettu Brute
 
-Ettu Brute explores training small language models from scratch, adapting them for conversation and retrieving Wikipedia passages. The project includes a PyTorch 97M chat model and a separate experimental 300M JAX transformer.
+Ettu Brute is a series of language models trained from scratch. The project began with 50M and 97M parameter models and now focuses on training a **300M parameter transformer toward a 20 billion token target**.
 
-[Checkpoints, tokenizer and training artifacts on Hugging Face](https://huggingface.co/buckets/raaaaa32/Ettu_Brute)
+[Model checkpoints and training artifacts](https://huggingface.co/buckets/raaaaa32/Ettu_Brute) · [V2 training code](train_v2.py) · [Wikipedia search](wiki/wiki_search.py)
+
+## Training status
+
+**V2 training is in progress.** The [public checkpoint metadata](https://huggingface.co/buckets/raaaaa32/Ettu_Brute/resolve/v2_300m/meta.json) recorded 1,310,720 tokens at step 40 when this README was prepared. That snapshot may lag behind ongoing training. The published trainer uses a time budget, so reaching the 20B target requires tracking cumulative tokens across sessions.
+
+| Stage | Focus | Hugging Face bucket folders |
+| --- | --- | --- |
+| 50M | Early pretraining experiments | `checkpoints/`, `pretrain/` |
+| 97M | Continued pretraining, supervised fine-tuning and chat | `run_97m/`, `run2/`, `run3/`, `sft_v3/` through `sft_v5/` |
+| Retrieval | Search over Wikipedia passages | `wiki/` |
+| 300M | TPU training with JAX and Flax | `v2_300m/` |
+
+## Training data
+
+The full v2 run samples documents from four Hugging Face datasets. These percentages describe sampling probabilities. Actual token shares depend on document length.
+
+| Dataset | Configuration | Probability |
+| --- | --- | ---: |
+| [FineWeb-Edu](https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu) | sample-100BT | 45% |
+| [DCLM](https://huggingface.co/datasets/mlfoundations/dclm-baseline-1.0) | baseline 1.0 | 25% |
+| [Cosmopedia](https://huggingface.co/datasets/HuggingFaceTB/smollm-corpus) | cosmopedia-v2 | 20% |
+| [FineMath](https://huggingface.co/datasets/HuggingFaceTB/finemath) | finemath-3plus | 10% |
+
+The short smoke test uses FineWeb-Edu alone. Earlier experiments included TinyStories. The [pretraining](legacy/1_build_pretrain3.py) and [chat](legacy/2_build_chat_v4.py) scripts also reference SmolTalk, Smol-SmolTalk, UltraChat, OpenOrca and LMSYS-Chat-1M. Each dataset has its own access and licensing terms.
 
 ## PyTorch · 97M
 
